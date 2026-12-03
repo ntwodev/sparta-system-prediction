@@ -2,7 +2,6 @@
 
 ![Version](https://img.shields.io/badge/Version-V.0.1.2026-0d9488?style=flat-square)
 ![Author](https://img.shields.io/badge/Author-N2-0f766e?style=flat-square)
-![Region](https://img.shields.io/badge/Region-Wonogiri_Regency-047857?style=flat-square)
 
 **SPARTA (Sistem Prediksi Agroklimat & Rekomendasi Tanam)** adalah aplikasi web dasbor interaktif yang dirancang untuk memantau prediksi cuaca agroklimat dan memberikan rekomendasi komoditas tanam beserta peringatan risiko di wilayah **Kabupaten Wonogiri** secara *real-time*.
 
@@ -63,5 +62,4 @@ Aplikasi ini mengambil data secara dinamis dari Google Sheets menggunakan *endpo
 ## 📌 Informasi Versi & Pengembang
 
 * **Versi**: `V.0.1.2026`
-* **Pengembang**: **N2 dev**
-* **Wilayah**: Wonogiri, Jawa Tengah
+* **Pengembang**: **N2dev**
