@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>sparta-system-prediction</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="header-brand">
+            <div class="header-icon">🌱</div>
+            <div class="header-text">
+                <h1>SPARTA</h1>
+                <p class="subtitle">Sistem Prediksi Agroklimat & Rekomendasi Tanam</p>
+            </div>
+        </div>
+        <div class="header-badge">Wonogiri Regency</div>
+    </header>
+    
+    <div id="container">
+        <!-- Kolom Kiri: Area Grafik Utama & Grafik Tren Proyeksi -->
+        <div id="left-column">
+            <!-- Area Grafik Batang (Kode Asli) -->
+            <div id="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">
+                        Rainfall Chart
+                    </div>
+                    <div class="legend-group">
+                        <div class="legend-item"><span class="legend-dot" style="background: #10b981;"></span>Aman</div>
+                        <div class="legend-item"><span class="legend-dot" style="background: #f59e0b;"></span>Waspada</div>
+                        <div class="legend-item"><span class="legend-dot" style="background: #ef4444;"></span>Bahaya</div>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <div class="chart-inner">
+                        <div id="loading-status">⏳ Memuat data...</div>
+                        <canvas id="spartaChart"></canvas>
+                    </div>
+                </div>
+                <p class="swipe-hint">Geser grafik untuk melihat</p>
+            </div>
+
+            <!-- Fitur Baru: Tren Riwayat & Proyeksi Cuaca (Sesuai Gambar v0.2.26.jfif) -->
+            <div id="trend-container">
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <span id="trend-title-text">Tren Riwayat & Proyeksi Cuaca</span>
+                    </div>
+                    <div class="legend-group">
+                        <div class="legend-item"><span class="legend-line-solid"></span>Riwayat (Lalu)</div>
+                        <div class="legend-item"><span class="legend-line-dashed"></span>Proyeksi (Ke Depan)</div>
+                        <div class="legend-item"><span class="legend-line-danger"></span>Ambang Batas Bahaya</div>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <div class="trend-chart-inner">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <!-- Kotak Keterangan Tren Dinamis -->
+                <div id="trend-caption-box" class="trend-caption">
+                    <div id="trend-caption-title" class="trend-caption-title"></div>
+                    <div id="trend-caption-desc" class="trend-caption-desc">Pilih kecamatan pada menu atau klik batang grafik di atas untuk menampilkan analisis tren riwayat & proyeksi cuaca 7 hari ke depan.</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Detail Panel (Kode Asli) -->
+        <div id="sidebar">
+            <div class="select-wrapper">
+                <select id="pilih-kecamatan" class="select-kecamatan">
+                    <option value="" selected disabled>📍 Pilih Kecamatan...</option>
+                </select>
+            </div>
+
+            <div id="default-msg" class="placeholder-text">
+                <span>🗺️</span>
+                Silakan pilih kecamatan melalui menu di atas atau klik salah satu grafik untuk melihat detail data.
+            </div>
+            
+            <div id="detail-content" style="display: none;">
+                <div class="kecamatan-header">
+                    <h2 id="kecamatan-name">Kecamatan</h2>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">🌧️</div>
+                    <div class="card-info">
+                        <div class="card-title">Prediksi Curah Hujan</div>
+                        <div id="val-hujan" class="card-value">-</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-icon">🌡️</div>
+                        <div class="card-info">
+                            <div class="card-title">Suhu Udara</div>
+                            <div id="val-suhu" class="card-value">-</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">💧</div>
+                        <div class="card-info">
+                            <div class="card-title">Kelembaban</div>
+                            <div id="val-lembab" class="card-value">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">☀️</div>
+                    <div class="card-info">
+                        <div class="card-title">Sinar Matahari</div>
+                        <div id="val-matahari" class="card-value">-</div>
+                    </div>
+                </div>
+
+                <div class="card card-rekomendasi">
+                    <div class="card-icon">🌿</div>
+                    <div class="card-info">
+                        <div class="card-title">Rekomendasi Tanam</div>
+                        <div id="val-rekomendasi" class="card-value">-</div>
+                    </div>
+                </div>
+
+                <div id="val-risiko" class="risk-badge risk-aman">Aman</div>
+            </div>
+
+            <!-- Footer Sidebar -->
+            <div class="sidebar-footer">
+                <div class="time-box-container">
+                    <div class="realtime-box">
+                        <span class="live-dot"></span>
+                        <span id="jam-realtime">Real-Time: Memuat waktu...</span>
+                    </div>
+                    <div id="waktu-update">Update Database: Memuat sinkronisasi...</div>
+                </div>
+                <div class="watermark-inline">by N2 | V.0.1.2026</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-watermark">by N2 | V.0.1.2026</div>
+
+    <!-- File JavaScript Eksternal -->
+    <script src="script.js"></script>
+</body>
+</html>
